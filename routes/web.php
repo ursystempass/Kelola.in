@@ -7,6 +7,7 @@ use App\Models\Pemasukan;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,7 +81,6 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Rute Pemilik Toko
-
     Route::middleware(['role:pemilik_toko'])->prefix('pemilik')->name('pemilik.')->group(function () {
         Route::get('/dashboard', function () {
             // Total pemasukan hari ini
@@ -138,7 +138,6 @@ Route::middleware(['auth'])->group(function () {
         require __DIR__ . '/modules/roris.php';
     });
 
-
     // Modul Pemasukan Harian — Immanuel (Pemilik Toko & Karyawan)
     Route::middleware(['role:pemilik_toko,karyawan'])
         ->prefix('pemasukan')
@@ -148,7 +147,6 @@ Route::middleware(['auth'])->group(function () {
         });
 
     // Rute Karyawan
-
     Route::middleware(['role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
         Route::get('/dashboard', function () {
             $userId = Auth::id();
@@ -199,6 +197,17 @@ Route::middleware(['auth'])->group(function () {
             ));
         })->name('dashboard');
     });
+    
+    //menampilkan bukti pemasukan dari storage
+    
+    Route::get('/storage/bukti-pemasukan/{filename}', function ($filename) {
+    $path = storage_path('app/public/bukti-pemasukan/' . basename($filename));
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    
+    return response()->file($path);
+});
 
     require __DIR__ . '/modules/barang.php';
 
